@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: saas-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: saas-backend }
+  template:
+    metadata:
+      labels: { app: saas-backend }
+    spec:
+      containers:
+        - name: api
+          image: YOUR_REGISTRY/saas-mt-backend:latest
+          ports: [{ containerPort: 8080 }]
+          env:
+            - name: PORT
+              value: "8080"
+            - name: MONGODB_URI
+              value: "mongodb://mongo:27017/saas_mt"
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: saas-secrets
+                  key: jwt_secret
+            - name: AI_PROVIDER
+              value: "openai"
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: saas-secrets
+                  key: openai_api_key
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: saas-backend
+spec:
+  selector: { app: saas-backend }
+  ports:
+    - port: 8080
+      targetPort: 8080
